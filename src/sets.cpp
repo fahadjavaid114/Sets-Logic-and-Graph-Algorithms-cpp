@@ -26,10 +26,14 @@ int readSize()
 // Function to create a set by taking input from the user
 void createSet(int set[], int& size)
 {
-    for (int i = 0; i < size; i++)
+    int uniqueSize = 0;
+    for (int i = 0; i < size; ++i)
     {
-        set[i] = readInt(); // Reading each element of the set
+        const int value = readInt();
+        if (find(set, set + uniqueSize, value) == set + uniqueSize)
+            set[uniqueSize++] = value;
     }
+    size = uniqueSize;
 }
 
 // Function to display a set in a formatted way
