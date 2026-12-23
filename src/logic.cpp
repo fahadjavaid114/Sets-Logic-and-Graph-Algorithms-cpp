@@ -120,33 +120,29 @@ string replaceVariables(string str, int values[], char variables[], int variable
 // Evaluates a postfix logical expression
 int evaluatePostfix(string expr)
 {
-    int stack[100];
-    int top = -1;
-
-    // Process each character in the postfix expression
+    vector<int> stack;
     for (char c : expr)
     {
-        if (c == '0' || c == '1') // Push truth values onto stack
+        if (c == '0' || c == '1') stack.push_back(c - '0');
+        else if (c == '!')
         {
-            stack[++top] = c - '0';
+            if (stack.empty()) throw runtime_error("Missing unary operand.");
+            stack.back() = !stack.back();
         }
-        else if (c == '!') // Evaluate NOT operator
+        else
         {
-            int a = stack[top--];
-            stack[++top] = !a;
-        }
-        else // Evaluate binary operators
-        {
-            int b = stack[top--];
-            int a = stack[top--];
-            if (c == '&') stack[++top] = a & b; // AND
-            else if (c == '|') stack[++top] = a | b; // OR
-            else if (c == '>') stack[++top] = (!a) | b; // Implies
-            else if (c == '^') stack[++top] = (a == b); // Biconditional
+            if (stack.size() < 2) throw runtime_error("Missing binary operand.");
+            const int b = stack.back(); stack.pop_back();
+            const int a = stack.back(); stack.pop_back();
+            if (c == '&') stack.push_back(a && b);
+            else if (c == '|') stack.push_back(a || b);
+            else if (c == '>') stack.push_back(!a || b);
+            else if (c == '^') stack.push_back(a == b);
+            else throw runtime_error("Invalid postfix operator.");
         }
     }
-
-    return stack[top]; // Final result
+    if (stack.size() != 1) throw runtime_error("Incomplete expression.");
+    return stack.back();
 }
 
 int main() try
