@@ -7,6 +7,7 @@ Kruskal's algorithm uses a union-find structure, while Prim's algorithm employs 
 #include <iostream>
 #include <algorithm>
 #include <climits>
+#include <limits>
 using namespace std;
 
 const int MAX = 100; // Maximum number of vertices
@@ -176,7 +177,7 @@ int main()
 
     // Input number of vertices
     cout << "Enter the number of vertices: ";
-    cin >> vertices;
+    if (!(cin >> vertices) || vertices < 1 || vertices > MAX) { cerr << "Vertex count must be between 1 and 100.\n"; return 1; }
 
     // Input the adjacency matrix
     cout << "Enter the adjacency matrix (use '0' for no edge):\n";
@@ -184,9 +185,18 @@ int main()
     {
         for (int j = 0; j < vertices; j++)
         {
-            cin >> graph[i][j];
+            if (!(cin >> graph[i][j])) { cerr << "Invalid adjacency matrix entry.\n"; return 1; }
         }
     }
+
+    // These algorithms operate on an undirected graph with no self-loops.
+    for (int i = 0; i < vertices; ++i)
+        for (int j = 0; j < vertices; ++j)
+            if ((i == j && graph[i][j] != 0) || graph[i][j] != graph[j][i])
+            {
+                cerr << "Matrix must be symmetric with a zero diagonal.\n";
+                return 1;
+            }
 
     // Execute Kruskal's and Prim's algorithms
     kruskalMST(graph, vertices);
