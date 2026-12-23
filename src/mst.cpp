@@ -85,7 +85,8 @@ void kruskalMST(int graph[MAX][MAX], int vertices)
         }
     }
 
-    int mstEdges = 0, totalCost = 0;
+    int mstEdges = 0;
+    long long totalCost = 0;
 
     // Process edges in sorted order
     for (int i = 0; i < edgeCount && mstEdges < vertices - 1; i++)
@@ -106,6 +107,11 @@ void kruskalMST(int graph[MAX][MAX], int vertices)
         }
     }
 
+    if (mstEdges != vertices - 1)
+    {
+        cout << "Kruskal: no spanning tree (graph is disconnected).\n";
+        return;
+    }
     // Print the MST edges and total cost
     cout << "Kruskal's MST:\n";
     for (int i = 0; i < mstEdges; i++)
@@ -120,13 +126,13 @@ void primMST(int graph[MAX][MAX], int vertices)
 {
     bool inMST[MAX]; // Tracks vertices included in the MST
     int parent[MAX]; // Stores parent of each vertex in the MST
-    int key[MAX]; // Stores minimum edge weight to include a vertex
-    int totalCost = 0;
+    long long key[MAX]; // Stores minimum edge weight to include a vertex
+    long long totalCost = 0;
 
     // Initialize keys as infinity, parents as undefined, and MST inclusion as false
     for (int i = 0; i < vertices; i++)
     {
-        key[i] = INT_MAX;
+        key[i] = numeric_limits<long long>::max();
         parent[i] = -1;
         inMST[i] = false;
     }
@@ -135,7 +141,8 @@ void primMST(int graph[MAX][MAX], int vertices)
 
     for (int count = 0; count < vertices; count++)
     {
-        int minKey = INT_MAX, u = -1;
+        long long minKey = numeric_limits<long long>::max();
+        int u = -1;
 
         // Select the vertex with the smallest key value
         for (int v = 0; v < vertices; v++)
@@ -147,6 +154,11 @@ void primMST(int graph[MAX][MAX], int vertices)
             }
         }
 
+        if (u == -1)
+        {
+            cout << "Prim: no spanning tree (graph is disconnected).\n";
+            return;
+        }
         inMST[u] = true; // Include the selected vertex in MST
         totalCost += key[u]; // Add its key value to total cost
 
