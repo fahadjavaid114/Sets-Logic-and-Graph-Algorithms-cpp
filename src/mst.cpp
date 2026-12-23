@@ -5,6 +5,8 @@ Kruskal's algorithm uses a union-find structure, while Prim's algorithm employs 
 */
 
 #include <iostream>
+#include <algorithm>
+#include <climits>
 using namespace std;
 
 const int MAX = 100; // Maximum number of vertices
