@@ -120,9 +120,22 @@ int Difference(int a[], int sizeA, int b[], int sizeB, int result[])
 }
 
 // Function to calculate the maximum number of relations between two sets
-int maxRelations(int sizeA, int sizeB)
+string maxRelations(int sizeA, int sizeB)
 {
-    return pow(2, sizeA * sizeB); // 2^(sizeA * sizeB)
+    // Decimal doubling calculates 2^(|A|*|B|) without fixed-width overflow.
+    string value = "1";
+    for (int bit = 0; bit < sizeA * sizeB; ++bit)
+    {
+        int carry = 0;
+        for (auto digit = value.rbegin(); digit != value.rend(); ++digit)
+        {
+            int next = (*digit - '0') * 2 + carry;
+            *digit = static_cast<char>('0' + next % 10);
+            carry = next / 10;
+        }
+        if (carry) value.insert(value.begin(), '1');
+    }
+    return value;
 }
 
 // Function to check if a relation is reflexive
@@ -253,7 +266,7 @@ int main() try
         }
         else if (choice == 7)
         {
-            int max = maxRelations(sizeA, sizeB);
+            string max = maxRelations(sizeA, sizeB);
             cout << "Max number of relations: " << max << endl;
         }
         else if (choice == 8)
