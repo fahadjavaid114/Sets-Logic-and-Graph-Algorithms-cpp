@@ -9,10 +9,16 @@
 #include <string>
 using namespace std;
 
+struct EndOfInput {};
+
 int readInt()
 {
     int value;
-    if (!(cin >> value)) throw runtime_error("Expected an integer.");
+    if (!(cin >> value))
+    {
+        if (cin.eof() && !cin.bad()) throw EndOfInput{};
+        throw runtime_error("Expected an integer.");
+    }
     return value;
 }
 int readSize()
@@ -325,9 +331,12 @@ int main() try
     }
     return 0;
 }
+catch (const EndOfInput&)
+{
+    return 0;
+}
 catch (const runtime_error& e)
 {
-    if (cin.eof()) return 0;
     cerr << e.what() << endl;
     return 1;
 }
