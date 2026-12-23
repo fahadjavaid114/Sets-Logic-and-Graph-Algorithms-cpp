@@ -18,10 +18,9 @@ using namespace std;
 // Determines the precedence of operators
 int precedence(char op)
 {
-    if (op == '!') // NOT operator
-        return 3;
-    if (op == '&' || op == '|') // AND, OR operators
-        return 2;
+    if (op == '!') return 4;
+    if (op == '&') return 3;
+    if (op == '|') return 2;
     if (op == '>') // Implies operator
         return 1;
     if (op == '^') // Biconditional operator
@@ -36,50 +35,55 @@ bool isOperator(char c)
 }
 
 // Converts an infix logical expression to postfix
-string infixToPostfix(string str)
+string infixToPostfix(const string& str, const string& variables)
 {
-    char stack[100];
-    int top = -1;
-    string postfix = "";
-
-    // Process each character in the string
+    vector<char> stack;
+    string postfix;
+    bool needOperand = true;
     for (char c : str)
     {
-        if (isalnum(c)) // If it's a variable, add to postfix
+        if (isspace(static_cast<unsigned char>(c))) continue;
+        if (c == '0' || c == '1' || isalpha(static_cast<unsigned char>(c)))
         {
+            if (!needOperand) throw runtime_error("Missing operator.");
+            if (c != '0' && c != '1' && variables.find(c) == string::npos)
+                throw runtime_error("Undeclared variable.");
             postfix += c;
+            needOperand = false;
         }
-        else if (c == '(') // Push opening parenthesis to stack
+        else if (c == '(')
         {
-            stack[++top] = c;
+            if (!needOperand) throw runtime_error("Missing operator before parenthesis.");
+            stack.push_back(c);
         }
-        else if (c == ')') // Process closing parenthesis
+        else if (c == ')')
         {
-            while (top != -1 && stack[top] != '(')
-            {
-                postfix += stack[top--];
-            }
-            if (top != -1 && stack[top] == '(')
-            {
-                top--; // Remove opening parenthesis
-            }
+            if (needOperand) throw runtime_error("Missing operand before closing parenthesis.");
+            while (!stack.empty() && stack.back() != '(')
+            { postfix += stack.back(); stack.pop_back(); }
+            if (stack.empty()) throw runtime_error("Unmatched closing parenthesis.");
+            stack.pop_back();
         }
-        else if (isOperator(c)) // Handle operators
+        else if (isOperator(c))
         {
-            while (top != -1 && precedence(stack[top]) >= precedence(c))
-            {
-                postfix += stack[top--];
-            }
-            stack[++top] = c;
+            if (c == '!' && !needOperand) throw runtime_error("NOT must precede an operand.");
+            if (c != '!' && needOperand) throw runtime_error("Missing operand.");
+            const bool rightAssociative = c == '!' || c == '>';
+            while (!stack.empty() && stack.back() != '(' &&
+                   (precedence(stack.back()) > precedence(c) ||
+                    (!rightAssociative && precedence(stack.back()) == precedence(c))))
+            { postfix += stack.back(); stack.pop_back(); }
+            stack.push_back(c);
+            needOperand = true;
         }
+        else throw runtime_error("Unsupported expression character.");
     }
-
-    // Append remaining operators in the stack
-    while (top != -1)
+    if (needOperand) throw runtime_error("Expression ends without an operand.");
+    while (!stack.empty())
     {
-        postfix += stack[top--];
+        if (stack.back() == '(') throw runtime_error("Unmatched opening parenthesis.");
+        postfix += stack.back(); stack.pop_back();
     }
-
     return postfix;
 }
 
@@ -182,8 +186,9 @@ int main() try
     if (!getline(cin, expr2) || expr2.size() > 4096) throw runtime_error("Expression missing or too long.");
 
     // Convert expressions to postfix notation
-    expr1 = infixToPostfix(expr1);
-    expr2 = infixToPostfix(expr2);
+    const string declared(varArr, varArr + numVar);
+    expr1 = infixToPostfix(expr1, declared);
+    expr2 = infixToPostfix(expr2, declared);
 
     int truthTable[1024][10];
     generateTruthTable(numVar, truthTable); // Generate truth table
