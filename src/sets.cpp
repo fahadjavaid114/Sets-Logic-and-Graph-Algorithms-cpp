@@ -4,14 +4,31 @@
 
 #include <iostream>
 #include <cmath>
+#include <stdexcept>
+#include <algorithm>
+#include <string>
 using namespace std;
+
+int readInt()
+{
+    int value;
+    if (!(cin >> value)) throw runtime_error("Expected an integer.");
+    return value;
+}
+int readSize()
+{
+    const int value = readInt();
+    if (value < 0 || value > 100) throw runtime_error("Size must be between 0 and 100.");
+    return value;
+}
+
 
 // Function to create a set by taking input from the user
 void createSet(int set[], int& size)
 {
     for (int i = 0; i < size; i++)
     {
-        cin >> set[i]; // Reading each element of the set
+        set[i] = readInt(); // Reading each element of the set
     }
 }
 
@@ -172,10 +189,10 @@ bool isAntisymmetric(int pairs[][2], int numPairs)
     return true;
 }
 
-int main()
+int main() try
 {
     // Variable declarations for sets, relations, and user choices
-    int setA[100], setB[100], sizeA, sizeB, uSet[200], iSet[100], dSet[100], pairs[100][2], numPairs, choice;
+    int setA[100], setB[100], sizeA = 0, sizeB = 0, uSet[200], iSet[100], dSet[100], pairs[100][2], numPairs = 0, choice;
 
     while (true)
     {
@@ -184,18 +201,18 @@ int main()
         cout << "\t\t(1)  Create Sets.\n\t\t(2)  Print Sets.\n\t\t(3)  A union B.\n\t\t(4)  A intersection B.\n";
         cout << "\t\t(5)  A - B.\n\t\t(6)  B - A.\n\t\t(7)  Maximum no. of relations.\n\t\t(8)  Reflexive Relation.\n";
         cout << "\t\t(9)  Symmetric Relation.\n\t\t(10) Anti-Symmetric Relation.\n\t\t(11) Exit.\n";
-        cin >> choice;
+        choice = readInt();
 
         // Handle user choices
         if (choice == 1)
         {
             cout << "Enter no. of elements in Set A:  ";
-            cin >> sizeA;
+            sizeA = readSize();
             cout << "Enter elements of Set A:\n";
             createSet(setA, sizeA);
 
             cout << "Enter no. of elements in Set B:  ";
-            cin >> sizeB;
+            sizeB = readSize();
             cout << "Enter elements of Set B: \n";
             createSet(setB, sizeB);
         }
@@ -238,11 +255,12 @@ int main()
         else if (choice == 8)
         {
             cout << "Enter no. of pairs in relations: ";
-            cin >> numPairs;
-            cout << "Enter entries as pairs i.e. (7,6):\n";
+            numPairs = readSize();
+            cout << "Enter each pair as two space-separated integers, e.g. 7 6:\n";
             for (int i = 0; i < numPairs; i++)
             {
-                cin >> pairs[i][0] >> pairs[i][1];
+                pairs[i][0] = readInt();
+                pairs[i][1] = readInt();
             }
             if (isReflexive(pairs, numPairs))
             {
@@ -256,11 +274,12 @@ int main()
         else if (choice == 9)
         {
             cout << "Enter no. of pairs in relations: ";
-            cin >> numPairs;
-            cout << "Enter entries as pairs i.e. (7,8):\n";
+            numPairs = readSize();
+            cout << "Enter each pair as two space-separated integers, e.g. 7 8:\n";
             for (int i = 0; i < numPairs; i++)
             {
-                cin >> pairs[i][0] >> pairs[i][1];
+                pairs[i][0] = readInt();
+                pairs[i][1] = readInt();
             }
             if (isSymmetric(pairs, numPairs))
             {
@@ -274,11 +293,12 @@ int main()
         else if (choice == 10)
         {
             cout << "Enter no. of pairs in relation: ";
-            cin >> numPairs;
-            cout << "Enter entries as pairs i.e. (7,6):\n";
+            numPairs = readSize();
+            cout << "Enter each pair as two space-separated integers, e.g. 7 6:\n";
             for (int i = 0; i < numPairs; i++)
             {
-                cin >> pairs[i][0] >> pairs[i][1];
+                pairs[i][0] = readInt();
+                pairs[i][1] = readInt();
             }
             if (isAntisymmetric(pairs, numPairs))
             {
@@ -296,4 +316,10 @@ int main()
         cout << endl << endl;
     }
     return 0;
+}
+catch (const runtime_error& e)
+{
+    if (cin.eof()) return 0;
+    cerr << e.what() << endl;
+    return 1;
 }
