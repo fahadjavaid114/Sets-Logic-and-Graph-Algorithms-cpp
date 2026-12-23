@@ -8,6 +8,11 @@ and checks if they are logically equivalent.
 #include <iostream>
 #include <cmath>
 #include <string>
+#include <cctype>
+#include <limits>
+#include <stdexcept>
+#include <vector>
+#include <algorithm>
 using namespace std;
 
 // Determines the precedence of operators
@@ -81,13 +86,13 @@ string infixToPostfix(string str)
 // Generates the truth table for the variables
 void generateTruthTable(int variables, int truthTable[][10])
 {
-    int rows = pow(2, variables); // Number of rows in the table
+    int rows = 1 << variables; // Number of rows in the table
     for (int i = 0; i < rows; i++)
     {
         for (int j = 0; j < variables; j++)
         {
             // Calculate truth values for each variable
-            truthTable[i][j] = (i / (int)pow(2, variables - j - 1)) % 2;
+            truthTable[i][j] = (i >> (variables - j - 1)) & 1;
         }
     }
 }
@@ -140,7 +145,7 @@ int evaluatePostfix(string expr)
     return stack[top]; // Final result
 }
 
-int main()
+int main() try
 {
     int numVar, rows;
     char varArr[10];
@@ -156,22 +161,25 @@ int main()
 
     // Input the number of variables
     cout << "\nEnter number of variables: ";
-    cin >> numVar;
+    if (!(cin >> numVar) || numVar < 0 || numVar > 10) throw runtime_error("Choose 0 to 10 variables.");
 
     // Input variable names
-    cout << "Enter variables (i.e. a,b,c):\n";
+    cout << "Enter variables separated by spaces (e.g. a b c):\n";
     for (int i = 0; i < numVar; i++)
     {
-        cin >> varArr[i];
+        if (!(cin >> varArr[i]) || !isalpha(static_cast<unsigned char>(varArr[i])) ||
+            find(varArr, varArr + i, varArr[i]) != varArr + i)
+            throw runtime_error("Variable names must be distinct single letters.");
     }
 
-    rows = pow(2, numVar); // Calculate rows for the truth table
+    rows = 1 << numVar; // Calculate rows for the truth table
 
     // Input the two logical expressions
     cout << "Enter 1st Expression: ";
-    cin >> expr1;
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    if (!getline(cin, expr1) || expr1.size() > 4096) throw runtime_error("Expression missing or too long.");
     cout << "Enter 2nd Expression: ";
-    cin >> expr2;
+    if (!getline(cin, expr2) || expr2.size() > 4096) throw runtime_error("Expression missing or too long.");
 
     // Convert expressions to postfix notation
     expr1 = infixToPostfix(expr1);
@@ -223,4 +231,9 @@ int main()
     }
 
     return 0;
+}
+catch (const runtime_error& e)
+{
+    cerr << "Input error: " << e.what() << endl;
+    return 1;
 }
