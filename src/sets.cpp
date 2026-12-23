@@ -141,25 +141,16 @@ string maxRelations(int sizeA, int sizeB)
 // Function to check if a relation is reflexive
 bool isReflexive(int pairs[][2], int numPairs)
 {
-    for (int i = 0; i < numPairs; i++)
-    {
-        int element = pairs[i][0];
-        bool found = false;
-
-        // Check if (element, element) exists
-        for (int j = 0; j < numPairs; j++)
+    // Without a separately supplied carrier set, use all observed endpoints.
+    for (int i = 0; i < numPairs; ++i)
+        for (int endpoint = 0; endpoint < 2; ++endpoint)
         {
-            if (pairs[j][0] == element && pairs[j][1] == element)
-            {
-                found = true;
-                break;
-            }
+            int element = pairs[i][endpoint];
+            bool found = false;
+            for (int j = 0; j < numPairs; ++j)
+                if (pairs[j][0] == element && pairs[j][1] == element) { found = true; break; }
+            if (!found) return false;
         }
-        if (!found)
-        {
-            return false; // Reflexive pair not found
-        }
-    }
     return true;
 }
 
