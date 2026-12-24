@@ -1,5 +1,7 @@
 # Discrete Mathematics Toolkit — C++
 
+**Live demo:** [https://onlinegdb.com/Q58MPp2gb](https://onlinegdb.com/Q58MPp2gb)
+
 A collection of three standalone console tools originally developed for the Discrete Structures course by **Fahad Javaid and Abdul Rafay**. The toolkit demonstrates operations from set theory, propositional logic, and graph theory through practical C++ implementations.
 
 ## Try online
@@ -16,7 +18,14 @@ A collection of three standalone console tools originally developed for the Disc
 
 All three programs are terminal-based. They are independent executables, not a web application.
 
-## Build
+## Local run setup
+
+Clone the repository (or download its ZIP and open the extracted folder):
+
+```sh
+git clone https://github.com/fahadjavaid114/Sets-Logic-and-Graph-Algorithms-cpp.git
+cd Sets-Logic-and-Graph-Algorithms-cpp
+```
 
 A C++11 or newer compiler is required. There are no external C++ library dependencies.
 
