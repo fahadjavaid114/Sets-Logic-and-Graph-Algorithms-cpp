@@ -2,6 +2,10 @@
 
 A collection of three standalone console tools originally developed for the Discrete Structures course by **Fahad Javaid and Abdul Rafay**. The toolkit demonstrates operations from set theory, propositional logic, and graph theory through practical C++ implementations.
 
+## Try online
+
+[Run the discrete mathematics toolkit on OnlineGDB](https://onlinegdb.com/Q58MPp2gb). Click Run, then select 1 for sets and relations, 2 for propositional logic, or 3 for Kruskal/Prim minimum spanning trees. The online version combines all three original programs behind a small menu, keeping their algorithms intact. Run it again to select another module.
+
 ## Modules
 
 | Program | Features |
